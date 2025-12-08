@@ -23,7 +23,7 @@ var webpInCssPlugin = require('webp-in-css/plugin.js');
 var name = "vite-plugin-imagemin-upload";
 
 const getDefaultOptions = () => ({
-    mode: "production",
+    mode: ["production"],
     lossless: {
         type: "public",
         include: /\.(jpe?g|png|gif)$/i,
@@ -301,6 +301,7 @@ function imageminUpload(userOptions = {}) {
     if (baseURL && !isURL(baseURL)) {
         throw new Error(`The format of baseURL is incorrect.`);
     }
+    const modes = Array.isArray(options.mode) ? options.mode : [options.mode];
     const filter = {
         lossless: pluginutils.createFilter(options.lossless?.include, options.lossless?.exclude),
         lossy: pluginutils.createFilter(options.lossy?.include, options.lossy?.exclude),
@@ -322,7 +323,7 @@ function imageminUpload(userOptions = {}) {
             catch (error) { }
         },
         config(config, { mode }) {
-            if (mode === options.mode) {
+            if (modes.includes(mode)) {
                 if (!config.experimental)
                     config.experimental = {};
                 const renderBuiltUrl = config.experimental.renderBuiltUrl;
@@ -369,7 +370,7 @@ function imageminUpload(userOptions = {}) {
             }
         },
         configResolved(resolvedConfig) {
-            if (resolvedConfig.mode === options.mode) {
+            if (modes.includes(resolvedConfig.mode)) {
                 outDir = node_path.resolve(resolvedConfig.root, resolvedConfig.build.outDir);
                 publicDir = resolvedConfig.publicDir;
             }

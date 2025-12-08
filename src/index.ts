@@ -83,7 +83,7 @@ interface OSSOptions {
 }
 
 interface Options {
-  mode?: string;
+  mode?: string | string[];
 
   lossless?: LosslessOptions;
   lossy?: LossyOptions;
@@ -93,7 +93,7 @@ interface Options {
 }
 
 const getDefaultOptions = (): Options => ({
-  mode: "production",
+  mode: ["production"],
   lossless: {
     type: "public",
     include: /\.(jpe?g|png|gif)$/i,
@@ -545,6 +545,8 @@ export function imageminUpload(userOptions: Options = {}): Plugin {
     throw new Error(`The format of baseURL is incorrect.`);
   }
 
+  const modes = Array.isArray(options.mode) ? options.mode : [options.mode];
+
   const filter = {
     lossless: createFilter(
       options.lossless?.include,
@@ -569,7 +571,7 @@ export function imageminUpload(userOptions: Options = {}): Plugin {
       } catch (error) {}
     },
     config(config, { mode }) {
-      if (mode === options.mode) {
+      if (modes.includes(mode)) {
         if (!config.experimental) config.experimental = {};
 
         const renderBuiltUrl = config.experimental.renderBuiltUrl;
@@ -644,7 +646,7 @@ export function imageminUpload(userOptions: Options = {}): Plugin {
       }
     },
     configResolved(resolvedConfig) {
-      if (resolvedConfig.mode === options.mode) {
+      if (modes.includes(resolvedConfig.mode)) {
         outDir = resolve(resolvedConfig.root, resolvedConfig.build.outDir);
         publicDir = resolvedConfig.publicDir;
       }

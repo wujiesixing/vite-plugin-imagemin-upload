@@ -49,7 +49,7 @@ interface OSSOptions {
     put?: OSS.PutObjectOptions;
 }
 interface Options {
-    mode?: string;
+    mode?: string | string[];
     lossless?: LosslessOptions;
     lossy?: LossyOptions;
     s3?: S3Options;
