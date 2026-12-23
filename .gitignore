@@ -1,3 +1,6 @@
+# Local example workspace
+example/
+
 # Logs
 logs
 *.log
